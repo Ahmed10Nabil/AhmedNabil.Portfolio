@@ -1,0 +1,594 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ahmed Nabil — Revit Dev</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: an IDE window — file tabs as nav, terminal hero, each project is an open "file" with screenshots + code. Dark-first (night-shift IDE), light = drafting paper. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel-2:#20242d; --line:#2a2f3a;
+  --ink:#eceef2; --muted:#9aa1ad;
+  --brand:#7c9cff; --brand-tint:#1c2a52; --code:#3ed6b5; --code-tint:#12322e; --accent:#ff8a4c;
+  --kw:#c49bff; --str:#e5c07b; --com:#6b7380; --grid:rgba(124,156,255,.07);
+  --display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f6f5f1; --panel:#ecebe5; --panel-2:#e1dfd7; --line:#d6d4cc;
+  --ink:#16181d; --muted:#5b616e;
+  --brand:#1e47c8; --brand-tint:#dfe6fb; --code:#0f766e; --code-tint:#d5efea; --accent:#c2410c;
+  --kw:#7c3aed; --str:#8a5a00; --com:#6b7280; --grid:rgba(30,71,200,.08); color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f6f5f1; --panel:#ecebe5; --panel-2:#e1dfd7; --line:#d6d4cc;
+  --ink:#16181d; --muted:#5b616e;
+  --brand:#1e47c8; --brand-tint:#dfe6fb; --code:#0f766e; --code-tint:#d5efea; --accent:#c2410c;
+  --kw:#7c3aed; --str:#8a5a00; --com:#6b7280; --grid:rgba(30,71,200,.08); color-scheme:light}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono)}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- top bar: editor tabs ---------- */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:stretch;gap:16px;min-height:52px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--code);display:inline-block}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:flex;align-items:center;gap:6px;padding:0 14px;font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none;border-right:1px solid var(--line);white-space:nowrap;border-top:2px solid transparent}
+.tabs a:first-child{border-left:1px solid var(--line)}
+.tabs a:hover{color:var(--ink);background:var(--panel-2)}
+.tabs a.on{color:var(--ink);background:var(--bg);border-top-color:var(--accent)}
+.tabs a .ext{color:var(--code)}
+.theme{align-self:center;min-width:44px;min-height:36px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer}
+.theme:hover{color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{border-bottom:1px solid var(--line);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:80px 72px}
+.hello{font-family:var(--mono);color:var(--code);font-size:14px;margin:0 0 12px}
+.hero h1{font-family:var(--display);font-size:clamp(44px,7vw,76px);line-height:1;letter-spacing:-.02em;margin:0 0 20px;text-wrap:balance}
+.hero h1 span{color:var(--brand)}
+.lead{font-size:19px;line-height:1.6;max-width:56ch;margin:0 0 28px;color:var(--ink)}
+.lead b{color:var(--code);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;font-family:var(--mono);font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--bg)}
+.btn:hover{border-color:var(--brand)}
+
+.term{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-family:var(--mono);font-size:13.5px;line-height:1.75;min-width:0}
+.term-head{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel-2);border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.term-body{padding:18px 20px;overflow-x:auto;white-space:pre;min-height:300px}
+.p{color:var(--code)}.c{color:var(--com)}.k{color:var(--kw)}.s{color:var(--str)}.b{color:var(--brand)}.a{color:var(--accent)}
+.cursor{display:inline-block;width:8px;height:1.1em;background:var(--code);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- section scaffolding ---------- */
+section.block{padding-block:88px 72px;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:32px}
+.head h2{font-family:var(--display);font-size:clamp(32px,4.5vw,48px);line-height:1.08;letter-spacing:-.015em;margin:6px 0 0;text-wrap:balance}
+.path{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.path b{color:var(--accent);font-weight:500}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:12px;font-weight:500;padding:4px 8px;border-radius:4px;background:var(--brand-tint);color:var(--brand)}
+.chip.code{background:var(--code-tint);color:var(--code)}
+
+/* ---------- project ---------- */
+.proj{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+.shot{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);cursor:zoom-in;padding:0;display:block;width:100%;text-align:left;color:inherit;font:inherit}
+.shot img{display:block;width:100%;height:auto;max-width:100%}
+.shot .cap{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.shot:hover{border-color:var(--brand)}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.thumbs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.side{display:flex;flex-direction:column;gap:20px;min-width:0}
+.summary{font-size:17px;line-height:1.65;margin:0}
+.feat{list-style:none;margin:0;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-family:var(--mono);font-size:13px;line-height:1.7;display:flex;flex-direction:column;gap:6px}
+.feat li::before{content:"// ";color:var(--com)}
+.feat li b{color:var(--ink);font-weight:500}
+.feat li{color:var(--muted)}
+
+.code{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);min-width:0}
+.code-tab{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--panel-2);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.code-tab b{color:var(--ink);font-weight:500}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--ink)}
+
+.placeholder{aspect-ratio:16/9;max-width:100%;border:1px dashed var(--muted);border-radius:14px;display:grid;place-items:center;text-align:center;padding:24px;font-family:var(--mono);font-size:13px;color:var(--muted);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+.status{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--accent)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* ---------- skills / log ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.log{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:14px;display:flex;flex-direction:column}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.log .h{color:var(--accent)}
+.log .m{color:var(--ink)}
+.log .d{grid-column:2;color:var(--muted);font-family:var(--sans);font-size:14px}
+
+.contact{display:flex;flex-direction:column;gap:20px;padding-block:96px}
+.contact h2{font-family:var(--display);font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.contact-row{display:flex;flex-wrap:wrap;gap:12px}
+.copy{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-family:var(--mono);font-size:14px;color:var(--ink);cursor:pointer}
+.copy span{color:var(--muted);font-size:12px}
+footer{border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:20px}
+
+.sub{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:36px 0 14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:16px}
+.gal .shot img,.proj .shot img{background:#fff}
+.famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.fam{margin:0;display:flex;flex-direction:column;gap:8px}
+.fam .shot{background:#fff}
+.fam figcaption{display:flex;flex-direction:column;font-size:13px;line-height:1.35}
+.fam figcaption b{font-weight:600}
+.fam figcaption span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.sheet{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sheet.hero{grid-column:1/-1}
+.sheet .shot{background:#fff}
+.sheet figcaption{display:flex;gap:10px;align-items:baseline;font-size:13px}
+.sheet figcaption b{font-family:var(--mono);font-weight:500;color:var(--accent)}
+.sheet figcaption span{color:var(--muted)}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,7,10,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lb img{max-width:100%;max-height:82vh;border-radius:8px;border:1px solid #2a2f3a}
+.lb p{margin:0;color:#eceef2;font-family:var(--mono);font-size:13px;text-align:center}
+.lb button{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));min-width:44px;min-height:44px;border-radius:8px;border:1px solid #2a2f3a;background:#171a21;color:#eceef2;font-family:var(--mono);cursor:pointer}
+
+@media (max-width:860px){
+  .hero .wrap,.proj,.two{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{padding-block:56px 48px;gap:32px}
+  .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .thumbs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shot .cap{display:none}
+  .thumbs .shot .cap{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cursor{animation:none}}
+</style>
+</head><body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>ahmed.nabil</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#top" class="on"><span class="ext">C#</span> Program.cs</a>
+      <a href="#reviewer"><span class="ext">C#</span> ReviewerWizard.cs</a>
+      <a href="#roof"><span class="ext">C#</span> RoofCreator.cs</a>
+      <a href="#checker"><span class="ext">C#</span> ModelChecker.cs</a>
+      <a href="#kitchen"><span class="ext">C#</span> KitchenCreator.cs</a>
+      <a href="#drawings"><span class="ext">rvt</span> DrawingSet.rvt</a>
+      <a href="#woodframe"><span class="ext">rvt</span> WoodFrame.rvt</a>
+      <a href="#coastal"><span class="ext">rvt</span> Coastal.rvt</a>
+      <a href="#lod400"><span class="ext">rvt</span> Framing.LOD400.rvt</a>
+      <a href="#stack"><span class="ext">{}</span> stack.json</a>
+      <a href="#contact"><span class="ext">@</span> contact.md</a>
+    </nav>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark theme">◐</button>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="hello">&gt; Hello, World — I'm</p>
+      <h1>Ahmed Nabil<br><span>Revit API Developer</span></h1>
+      <p class="lead">I write <b>C# plugins for Revit</b> that automate the slow parts of BIM work: reviewing a whole model, generating roofs from walls, laying out kitchens. Before writing code I worked as an architectural Revit modeler and family creator, so every tool starts from a workflow I've done by hand.</p>
+      <div class="cta">
+        <a class="btn primary" href="#reviewer">View projects →</a>
+        <a class="btn" href="#contact">Contact me</a>
+      </div>
+    </div>
+    <div class="term" aria-label="Terminal summary">
+      <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span>PowerShell — ~/ahmed</span></div>
+<div class="term-body"><span class="p">PS&gt;</span> whoami
+Ahmed Nabil · Revit API &amp; BIM automation · Egypt
+
+<span class="p">PS&gt;</span> Get-Content profile.json
+{
+  <span class="b">"role"</span>:       <span class="s">"Revit plugin developer"</span>,
+  <span class="b">"background"</span>: <span class="s">"Architecture, 2017"</span>,
+  <span class="b">"modeling"</span>:  <span class="s">"Architectural Revit, US wood-frame"</span>,
+  <span class="b">"families"</span>:   <span class="s">"Parametric LOD 350–400 content"</span>,
+  <span class="b">"freelance"</span>:  <span class="s">"Northridge Structural Design (USA) — Digital Twin, 2021–2026"</span>,
+  <span class="b">"toolkit"</span>:    <span class="s">"ArchiUs — 22+ ribbon tools"</span>,
+  <span class="b">"languages"</span>:  [<span class="s">"C#"</span>, <span class="s">"XAML"</span>]
+}
+
+<span class="p">PS&gt;</span> ls ./projects
+<span class="a">ReviewerWizard</span>  <span class="a">RoofCreator</span>  <span class="a">ModelChecker</span>  <span class="a">KitchenCreator</span>
+
+<span class="p">PS&gt;</span> ls ./models
+<span class="a">Hotel.rvt</span>  <span class="a">WoodFrame.rvt</span>  <span class="a">Coastal.rvt</span>  <span class="a">Framing.LOD400.rvt</span>
+
+<span class="p">PS&gt;</span> <span class="cursor"></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+
+<!-- REVIEWER WIZARD -->
+<section class="block" id="reviewer">
+  <div class="head">
+    <div>
+      <div class="path">src/ArchiUs/<b>ReviewerWizard</b>.cs</div>
+      <h2>Reviewer Wizard</h2>
+    </div>
+    <div class="chips"><span class="chip">Model QA</span><span class="chip">Clash detection</span><span class="chip code">C#</span><span class="chip code">WPF</span><span class="chip code">Revit API</span></div>
+  </div>
+  <div class="proj">
+    <div>
+      <button class="shot" type="button" data-full="images/rw-main.jpg" data-cap="Reviewer Wizard: Check Location Line results"><img src="images/rw-main.jpg" alt="Reviewer Wizard main window with Check Location Line results" loading="lazy"><span class="cap"><span>main window · Check Location Line</span><span>click to enlarge</span></span></button>
+      <div class="thumbs">
+        <button class="shot" type="button" data-full="images/rw-clash.jpg" data-cap="Clash Detection: every clashing pair listed by element and type"><img src="images/rw-clash.jpg" alt="Clash Detection results" loading="lazy"><span class="cap"><span>clash detection</span></span></button>
+        <button class="shot" type="button" data-full="images/rw-clashbox.jpg" data-cap="Show in 3D: a temporary 3D view with a section box around the clash"><img src="images/rw-clashbox.jpg" alt="Clash isolated in a Revit 3D view with a section box" loading="lazy"><span class="cap"><span>show in 3D</span></span></button>
+        <button class="shot" type="button" data-full="images/rw-wallheight.jpg" data-cap="Check Wall Height: walls grouped by type, constraints and offsets"><img src="images/rw-wallheight.jpg" alt="Check Wall Height results table" loading="lazy"><span class="cap"><span>wall height</span></span></button>
+      </div>
+    </div>
+    <div class="side">
+      <p class="summary">A step-by-step QA review of the whole Revit model in one window. Each discipline has its own tab of checks, each check lists the elements that fail it, and one click shows any of them in 3D.</p>
+      <ul class="feat">
+        <li><b>Tabs</b> for walls, floors, roofs, structure, doors &amp; windows, ceilings, interior, exterior</li>
+        <li><b>Clash detection</b> with a section-box 3D view per clash</li>
+        <li><b>Wall checks</b>: location line, height, type, sill plate</li>
+        <li><b>Review progress</b> tracked across all checks</li>
+      </ul>
+      <div class="code">
+        <div class="code-tab"><b>ShowInSectionBox.cs</b><span>sketch</span></div>
+<pre><span class="k">var</span> box = element.get_BoundingBox(<span class="k">null</span>);
+box.Min -= pad; box.Max += pad;
+
+<span class="k">using</span> (<span class="k">var</span> t = <span class="k">new</span> Transaction(doc, <span class="s">"Clash Box"</span>))
+{
+    t.Start();
+    view3D.SetSectionBox(box);
+    view3D.IsolateElementsTemporary(ids);
+    t.Commit();
+}
+uidoc.ActiveView = view3D;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROOF CREATOR -->
+<section class="block" id="roof">
+  <div class="head">
+    <div>
+      <div class="path">src/Modeling/<b>RoofCreator</b>.cs</div>
+      <h2>Roof Creator</h2>
+    </div>
+    <div class="chips"><span class="chip">Multiple plate heights</span><span class="chip">Ridge cap · Fascia</span><span class="chip code">ExternalEvent</span><span class="chip code">MVVM</span></div>
+  </div>
+  <div class="proj">
+    <div>
+      <button class="shot" type="button" data-full="images/roof-editor.jpg" data-cap="Visual Roof Plan Editor: per-edge slope, overhang and condition, with the generated roof"><img src="images/roof-editor.jpg" alt="Visual Roof Plan Editor beside the generated hip roof" loading="lazy"><span class="cap"><span>visual roof plan editor</span><span>click to enlarge</span></span></button>
+      <div class="thumbs">
+        <button class="shot" type="button" data-full="images/roof-3d.jpg" data-cap="Generated roof: hips, gables and overhangs from the edge table"><img src="images/roof-3d.jpg" alt="Generated roof in 3D" loading="lazy"><span class="cap"><span>generated roof</span></span></button>
+        <button class="shot" type="button" data-full="images/roof-ridge.jpg" data-cap="Roof Tools: ridge caps placed along every ridge and hip"><img src="images/roof-ridge.jpg" alt="Ridge caps created on the roof" loading="lazy"><span class="cap"><span>ridge cap</span></span></button>
+        <button class="shot" type="button" data-full="images/roof-fascia.jpg" data-cap="Roof Tools: fascia and soffit per edge"><img src="images/roof-fascia.jpg" alt="Fascia settings per edge" loading="lazy"><span class="cap"><span>fascia</span></span></button>
+      </div>
+    </div>
+    <div class="side">
+      <p class="summary">Pick one seed wall and the tool traces the connected walls, clusters them, and draws a live roof-plan preview. Set slope, overhang and hip or gable for each edge, then build the footprint roof and finish it with ridge caps and fascia.</p>
+      <ul class="feat">
+        <li><b>Trace seed wall</b> or select multiple walls</li>
+        <li><b>Per-edge table</b>: slope on/off, angle, overhang, hip or gable</li>
+        <li><b>Floating WPF palette</b> driven by ExternalEvent</li>
+        <li><b>Roof Tools</b>: ridge cap and fascia with soffits</li>
+      </ul>
+      <div class="code">
+        <div class="code-tab"><b>FootprintBuilder.cs</b><span>sketch</span></div>
+<pre><span class="k">var</span> roof = doc.Create.NewFootPrintRoof(
+    footprint, level, roofType, <span class="k">out</span> <span class="k">var</span> map);
+
+<span class="k">foreach</span> (ModelCurve edge <span class="k">in</span> map)
+{
+    <span class="k">var</span> cfg = edges[edge.Id];
+    roof.set_DefinesSlope(edge, cfg.DefinesSlope);
+    roof.set_SlopeAngle(edge, cfg.Slope);
+    roof.set_Overhang(edge, cfg.Overhang);
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODEL CHECKER -->
+<section class="block" id="checker">
+  <div class="head">
+    <div>
+      <div class="path">src/Concepts/<b>ModelChecker</b>.cs · <span class="status">concept</span></div>
+      <h2>Model Checker</h2>
+    </div>
+    <div class="chips"><span class="chip">Code compliance</span><span class="chip">Egyptian Building Code</span><span class="chip code">Rule engine</span></div>
+  </div>
+  <div class="proj">
+    <button class="shot" type="button" data-full="images/model-checker.jpg" data-cap="Model Checker concept: code and rules configuration"><img src="images/model-checker.jpg" alt="Model Checker concept screen with rule sets" loading="lazy"><span class="cap"><span>code &amp; rules configuration</span><span>click to enlarge</span></span></button>
+    <div class="side">
+      <p class="summary">The next step after Reviewer Wizard: checks driven by building-code rule sets. Choose a country and code, such as the Egyptian Building Code, and each rule is tested against the model with the required and actual value side by side.</p>
+      <ul class="feat">
+        <li><b>Rule sets</b> by code, discipline and building type</li>
+        <li><b>Required vs actual</b> value for every failing element</li>
+        <li><b>Project-specific rules</b> layered on top of the code</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- KITCHEN -->
+<section class="block" id="kitchen">
+  <div class="head">
+    <div>
+      <div class="path">src/Interiors/<b>KitchenCreator</b>.cs · <span class="status">in development</span></div>
+      <h2>Kitchen Creator</h2>
+    </div>
+    <div class="chips"><span class="chip">Cabinet layout</span><span class="chip">Wall elevation</span><span class="chip code">WPF Canvas</span></div>
+  </div>
+  <div class="proj">
+    <div>
+      <button class="shot" type="button" data-full="images/kitchen-designer.jpg" data-cap="Kitchen Designer: family palette, wall elevation with live dimensions, segment strip and inspector (UI design)"><img src="images/kitchen-designer.jpg" alt="Kitchen Designer window with family palette, wall elevation editor, segments and inspector" loading="lazy"><span class="cap"><span>kitchen designer · UI design</span><span>click to enlarge</span></span></button>
+      <div class="thumbs">
+        <button class="shot" type="button" data-full="images/kitchen-ui.jpg" data-cap="Kitchen Cabinet Automation: wall elevation, segments, family preview and parameters (UI mockup)"><img src="images/kitchen-ui.jpg" alt="Kitchen Cabinet Automation window with wall elevation, segments list and parameter sliders" loading="lazy"><span class="cap"><span>layout window</span></span></button>
+      </div>
+    </div>
+    <div class="side">
+      <p class="summary">Select the walls of a kitchen and place cabinet families along their faces. A canvas-first editor shows the wall in plan or elevation, splits it into segments, and lets you drop a family and type into each one with live dimensions.</p>
+      <ul class="feat">
+        <li><b>Segment editor</b>: split, merge, lock, drag dividers</li>
+        <li><b>Plan / elevation</b> preview of the selected wall</li>
+        <li><b>Family palette</b> with types and parameters</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<!-- DRAWING SET -->
+<section class="block" id="drawings">
+  <div class="head">
+    <div>
+      <div class="path">models/<b>HotelInteriors</b>.rvt · A1 drawing set</div>
+      <h2>Revit Drawing Set</h2>
+    </div>
+    <div class="chips"><span class="chip">Architectural modeling</span><span class="chip">Interior documentation</span><span class="chip">Revit families</span></div>
+  </div>
+  <p class="summary" style="max-width:72ch;margin-bottom:28px">A 12-sheet A1 set for hotel corridors and guest rooms, all set up and exported from Revit 2024. It covers general arrangement plans, ceilings and lighting, interior and bathroom elevations, construction details and the loadable families used in the model. Views are laid out on a consistent grid and set to working scales from 1:5 to 1:100.</p>
+  <div class="sheets">
+    <figure class="sheet hero"><button class="shot" type="button" data-full="images/an-000-v2.jpg" data-cap="AN-000 — Cover & drawing index"><img src="images/an-000-v2.jpg" alt="Sheet AN-000: Cover & drawing index" loading="lazy"></button><figcaption><b>AN-000</b><span>Cover & drawing index</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-101-v2.jpg" data-cap="AN-101 — Corridor C1 · general arrangement"><img src="images/an-101-v2.jpg" alt="Sheet AN-101: Corridor C1 · general arrangement" loading="lazy"></button><figcaption><b>AN-101</b><span>Corridor C1 · general arrangement</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-102.jpg" data-cap="AN-102 — Corridor C1 · ceiling & elevations"><img src="images/an-102.jpg" alt="Sheet AN-102: Corridor C1 · ceiling & elevations" loading="lazy"></button><figcaption><b>AN-102</b><span>Corridor C1 · ceiling & elevations</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-103-v2.jpg" data-cap="AN-103 — Corridor C2 · general arrangement"><img src="images/an-103-v2.jpg" alt="Sheet AN-103: Corridor C2 · general arrangement" loading="lazy"></button><figcaption><b>AN-103</b><span>Corridor C2 · general arrangement</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-104.jpg" data-cap="AN-104 — Corridor C2 · ceiling & elevations"><img src="images/an-104.jpg" alt="Sheet AN-104: Corridor C2 · ceiling & elevations" loading="lazy"></button><figcaption><b>AN-104</b><span>Corridor C2 · ceiling & elevations</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-201.jpg" data-cap="AN-201 — King room · plans"><img src="images/an-201.jpg" alt="Sheet AN-201: King room · plans" loading="lazy"></button><figcaption><b>AN-201</b><span>King room · plans</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-202.jpg" data-cap="AN-202 — King room · interior elevations"><img src="images/an-202.jpg" alt="Sheet AN-202: King room · interior elevations" loading="lazy"></button><figcaption><b>AN-202</b><span>King room · interior elevations</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-203.jpg" data-cap="AN-203 — King room · bathroom elevations"><img src="images/an-203.jpg" alt="Sheet AN-203: King room · bathroom elevations" loading="lazy"></button><figcaption><b>AN-203</b><span>King room · bathroom elevations</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-301.jpg" data-cap="AN-301 — Mock-up room · plans"><img src="images/an-301.jpg" alt="Sheet AN-301: Mock-up room · plans" loading="lazy"></button><figcaption><b>AN-301</b><span>Mock-up room · plans</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-401.jpg" data-cap="AN-401 — Details · framing walls"><img src="images/an-401.jpg" alt="Sheet AN-401: Details · framing walls" loading="lazy"></button><figcaption><b>AN-401</b><span>Details · framing walls</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-402.jpg" data-cap="AN-402 — Details · ceiling & floor"><img src="images/an-402.jpg" alt="Sheet AN-402: Details · ceiling & floor" loading="lazy"></button><figcaption><b>AN-402</b><span>Details · ceiling & floor</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/an-501.jpg" data-cap="AN-501 — Revit families"><img src="images/an-501.jpg" alt="Sheet AN-501: Revit families" loading="lazy"></button><figcaption><b>AN-501</b><span>Revit families</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- WOOD-FRAME RESIDENCE -->
+<section class="block" id="woodframe">
+  <div class="head">
+    <div>
+      <div class="path">models/<b>WoodFrameResidence</b>.rvt · Revit 2024</div>
+      <h2>US Wood-Frame Residence</h2>
+    </div>
+    <div class="chips"><span class="chip">LOD 350</span><span class="chip">Custom casework families</span><span class="chip">Presentation boards</span><span class="chip code">Revit</span></div>
+  </div>
+  <div class="proj">
+    <div>
+      <button class="shot" type="button" data-full="images/wf-p1.jpg" data-cap="Board P-1: exterior perspectives"><img src="images/wf-p1.jpg" alt="Presentation board with front and rear perspectives of a two-level wood-frame house" loading="lazy"><span class="cap"><span>P-1 · exterior renderings</span><span>click to enlarge</span></span></button>
+      <div class="thumbs four">
+        <button class="shot" type="button" data-full="images/wf-p3.jpg" data-cap="Board P-3: color-coded main level plan with room names and area summary"><img src="images/wf-p3.jpg" alt="Color-coded main level floor plan board" loading="lazy"><span class="cap"><span>main level</span></span></button>
+        <button class="shot" type="button" data-full="images/wf-p2.jpg" data-cap="Board P-2: color elevations"><img src="images/wf-p2.jpg" alt="Color elevations board" loading="lazy"><span class="cap"><span>elevations</span></span></button>
+        <button class="shot" type="button" data-full="images/wf-p5.jpg" data-cap="Board P-5: kitchen interiors and custom LOD 350 casework"><img src="images/wf-p5.jpg" alt="Kitchen interior renders board" loading="lazy"><span class="cap"><span>interiors</span></span></button>
+        <button class="shot" type="button" data-full="images/wf-p4.jpg" data-cap="Board P-4: lower level plan and building sections"><img src="images/wf-p4.jpg" alt="Lower level plan and sections board" loading="lazy"><span class="cap"><span>lower level</span></span></button>
+      </div>
+    </div>
+    <div class="side">
+      <p class="summary">A two-level US wood-frame home with a walk-out lower level, modeled in Revit from the permit drawings and taken toward LOD 350, then presented as a set of US-style 24×36 boards.</p>
+      <ul class="feat">
+        <li><b>Area</b>: main level 3,091 SF · lower level 2,826 SF</li>
+        <li><b>35 casework families</b>: shaker doors, drawer banks, toe kick, quartz top</li>
+        <li><b>Rooms</b> named and tagged from the plans, color-coded by use</li>
+        <li><b>Boards</b>: perspectives, color elevations, plans, sections, interiors</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- COASTAL RESIDENCE -->
+<section class="block" id="coastal">
+  <div class="head">
+    <div>
+      <div class="path">models/<b>CoastalResidence</b>.rvt · Revit 2024</div>
+      <h2>Three-Story Coastal Residence</h2>
+    </div>
+    <div class="chips"><span class="chip">3 floors + elevator</span><span class="chip">Parametric casework</span><span class="chip">Presentation boards</span><span class="chip code">Revit</span></div>
+  </div>
+  <div class="proj">
+    <div>
+      <button class="shot" type="button" data-full="images/cr-p1.jpg" data-cap="Board P-1: front and rear perspectives and a second-floor 3D cutaway"><img src="images/cr-p1.jpg" alt="Presentation board with perspectives of a three-story coastal house" loading="lazy"><span class="cap"><span>P-1 · exterior renderings</span><span>click to enlarge</span></span></button>
+      <div class="thumbs four">
+        <button class="shot" type="button" data-full="images/cr-p3.jpg" data-cap="Board P-3: color-coded first and second floor plans"><img src="images/cr-p3.jpg" alt="First and second floor plans board" loading="lazy"><span class="cap"><span>floor plans</span></span></button>
+        <button class="shot" type="button" data-full="images/cr-p2.jpg" data-cap="Board P-2: front and rear color elevations"><img src="images/cr-p2.jpg" alt="Color elevations board" loading="lazy"><span class="cap"><span>elevations</span></span></button>
+        <button class="shot" type="button" data-full="images/cr-p5.jpg" data-cap="Board P-5: kitchen with white perimeter cabinets and a navy island"><img src="images/cr-p5.jpg" alt="Kitchen interior board" loading="lazy"><span class="cap"><span>kitchen</span></span></button>
+        <button class="shot" type="button" data-full="images/cr-p4.jpg" data-cap="Board P-4: third floor plan and 3D cutaway"><img src="images/cr-p4.jpg" alt="Third floor plan and 3D cutaway board" loading="lazy"><span class="cap"><span>third floor</span></span></button>
+      </div>
+      <div class="thumbs four">
+        <button class="shot" type="button" data-full="images/cr-viz-model.jpg" data-cap="Revit model: the exterior as modeled, used as the base for the visualizations"><img src="images/cr-viz-model.jpg" alt="Revit 3D view of the three-story coastal house exterior" loading="lazy"><span class="cap"><span>revit model</span></span></button>
+        <button class="shot" type="button" data-full="images/cr-viz-day.jpg" data-cap="AI-enhanced visualization from the Revit view: limestone base, slate blue siding, golden hour"><img src="images/cr-viz-day.jpg" alt="Photorealistic day visualization of the coastal house with stone base and blue siding" loading="lazy"><span class="cap"><span>day visualization</span></span></button>
+        <button class="shot" type="button" data-full="images/cr-viz-night.jpg" data-cap="AI-enhanced visualization from the Revit view: twilight with interior and landscape lighting"><img src="images/cr-viz-night.jpg" alt="Photorealistic twilight visualization of the coastal house with warm lighting" loading="lazy"><span class="cap"><span>night visualization</span></span></button>
+        <button class="shot" type="button" data-full="images/cr-viz-kitchen.jpg" data-cap="AI-enhanced kitchen visualization from the Revit view: navy island, white shaker cabinets, quartz tops"><img src="images/cr-viz-kitchen.jpg" alt="Photorealistic kitchen with a navy island, white cabinets and rattan stools" loading="lazy"><span class="cap"><span>kitchen visualization</span></span></button>
+      </div>
+    </div>
+    <div class="side">
+      <p class="summary">An elevated three-story coastal home with garages at grade, main living and the master suite on the second floor, and a third-floor suite with wet bar and decks. Rooms were named from the permit plans and the model was presented as five boards.</p>
+      <ul class="feat">
+        <li><b>Area</b>: 1,678 + 2,402 + 1,142 SF room area · 800 SF garages</li>
+        <li><b>5 bedroom suites</b>, 7 baths, elevator and ocean-side decks</li>
+        <li><b>Casework</b>: parametric families coordinated with 48" range, hood and fridge</li>
+        <li><b>Boards</b>: perspectives, 3D cutaways, color plans, elevations, kitchen</li>
+        <li><b>Visualization</b>: Revit views taken to day, twilight and kitchen images (AI-enhanced), geometry unchanged</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- LOD 400 WOOD FRAMING -->
+<section class="block" id="lod400">
+  <div class="head">
+    <div>
+      <div class="path">models/<b>NorthridgeResidence</b>.rvt · LOD 400 · Revit 2024</div>
+      <h2>LOD 400 Wood Framing &amp; Shop Drawings</h2>
+    </div>
+    <div class="chips"><span class="chip">LOD 400</span><span class="chip">Wall panel shop drawings</span><span class="chip">Cut lists</span><span class="chip code">Revit API</span><span class="chip code">C#</span></div>
+  </div>
+  <div class="proj">
+    <div>
+      <button class="shot" type="button" data-full="images/lf-site.jpg" data-cap="3D site view: framed house with landscape, fence, walks and driveway"><img src="images/lf-site.jpg" alt="Aerial 3D view of a two-story wood-frame house on a landscaped lot" loading="lazy"><span class="cap"><span>3D site &amp; landscape</span><span>click to enlarge</span></span></button>
+      <div class="thumbs four">
+        <button class="shot" type="button" data-full="images/lf-framing.jpg" data-cap="Full framing model: walls, floor system, trusses, porch and foundations"><img src="images/lf-framing.jpg" alt="3D view of the complete wood framing model" loading="lazy"><span class="cap"><span>framing</span></span></button>
+        <button class="shot" type="button" data-full="images/lf-cutaway.jpg" data-cap="First floor cutaway: joists, girders, stair opening and garage walls"><img src="images/lf-cutaway.jpg" alt="3D cutaway of the first floor framing" loading="lazy"><span class="cap"><span>floor cutaway</span></span></button>
+        <button class="shot" type="button" data-full="images/lf-roof.jpg" data-cap="Roof framing: common, gable-end and girder trusses with outlookers"><img src="images/lf-roof.jpg" alt="3D view of the roof truss framing" loading="lazy"><span class="cap"><span>roof trusses</span></span></button>
+        <button class="shot" type="button" data-full="images/lf-site-rear.jpg" data-cap="Rear aerial view of the site"><img src="images/lf-site-rear.jpg" alt="Rear aerial 3D view of the site" loading="lazy"><span class="cap"><span>rear view</span></span></button>
+      </div>
+    </div>
+    <div class="side">
+      <p class="summary">A two-story US wood-frame house taken from permit drawings to a LOD 400 framing model: every stud, plate, header, joist, truss member, connector and nail is a real Revit family, checked for clashes and documented as a structural sheet set with wall-panel shop drawings and cut lists.</p>
+      <ul class="feat">
+        <li><b>968 studs</b> and every plate, header, joist and truss member modeled</li>
+        <li><b>238 Simpson connectors</b>: LUS / HGUS hangers, H2.5A, A35, HDU2, FA straps</li>
+        <li><b>10,194 nails &amp; screws</b> placed as shared families, per IRC R602.3(1)</li>
+        <li><b>22 wall panels</b> with dimensioned elevations and per-panel cut lists</li>
+        <li><b>0 clashes</b> between framing members after automated checks</li>
+        <li><b>Landscape</b>: graded toposolid, hardscape, fence, trees and shrubs</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sheets" style="margin-top:28px">
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-a06.jpg" data-cap="A0.6 — 3D site &amp; landscape views"><img src="images/lf-sh-a06.jpg" alt="Sheet A0.6: 3D site and landscape views" loading="lazy"></button><figcaption><b>A0.6</b><span>3D site &amp; landscape</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-s101.jpg" data-cap="S1.0.1 — Foundation plan"><img src="images/lf-sh-s101.jpg" alt="Sheet S1.0.1: foundation plan" loading="lazy"></button><figcaption><b>S1.0.1</b><span>Foundation plan</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-s11.jpg" data-cap="S1.1 — First floor framing plan, every member tagged"><img src="images/lf-sh-s11.jpg" alt="Sheet S1.1: first floor framing plan" loading="lazy"></button><figcaption><b>S1.1</b><span>First floor framing</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-s13.jpg" data-cap="S1.3 — Roof framing plan"><img src="images/lf-sh-s13.jpg" alt="Sheet S1.3: roof framing plan" loading="lazy"></button><figcaption><b>S1.3</b><span>Roof framing</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-sd-01.jpg" data-cap="SD-01 — Wall panel shop drawing with stud layout and cut lists"><img src="images/lf-sh-sd-01.jpg" alt="Sheet SD-01: wall panel shop drawing" loading="lazy"></button><figcaption><b>SD-01</b><span>Wall panel 01</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-sd-16.jpg" data-cap="SD-16 — Second floor wall panel shop drawing"><img src="images/lf-sh-sd-16.jpg" alt="Sheet SD-16: wall panel shop drawing" loading="lazy"></button><figcaption><b>SD-16</b><span>Wall panel 16</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-s50.jpg" data-cap="S5.0 — 3D framing views"><img src="images/lf-sh-s50.jpg" alt="Sheet S5.0: 3D framing views" loading="lazy"></button><figcaption><b>S5.0</b><span>3D framing views</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-s51.jpg" data-cap="S5.1 — Stud, hardware and fastener schedules"><img src="images/lf-sh-s51.jpg" alt="Sheet S5.1: framing, hardware and fastener schedules" loading="lazy"></button><figcaption><b>S5.1</b><span>Hardware &amp; fasteners</span></figcaption></figure>
+    <figure class="sheet"><button class="shot" type="button" data-full="images/lf-sh-s52.jpg" data-cap="S5.2 — Framing cut list by size and length"><img src="images/lf-sh-s52.jpg" alt="Sheet S5.2: framing cut list" loading="lazy"></button><figcaption><b>S5.2</b><span>Cut list</span></figcaption></figure>
+  </div>
+  <p class="summary" style="margin-top:16px;font-size:13px;opacity:.75">Client and project names have been changed for confidentiality.</p>
+</section>
+
+<!-- STACK + LOG -->
+<section class="block" id="stack">
+  <div class="head"><div><div class="path">config/<b>stack</b>.json · git log</div><h2>Stack &amp; path</h2></div></div>
+  <div class="two">
+    <div class="code">
+      <div class="code-tab"><b>stack.json</b><span>json</span></div>
+<pre>{
+  <span class="b">"languages"</span>: [<span class="s">"C#"</span>, <span class="s">"XAML"</span>],
+  <span class="b">"frameworks"</span>: [<span class="s">".NET"</span>, <span class="s">"WPF"</span>, <span class="s">"MVVM Toolkit"</span>],
+  <span class="b">"revit_api"</span>: [
+    <span class="s">"FilteredElementCollector"</span>,
+    <span class="s">"Transactions"</span>,
+    <span class="s">"ExternalEvent"</span>,
+    <span class="s">"Geometry &amp; BoundingBox"</span>,
+    <span class="s">"Families &amp; Parameters"</span>
+  ],
+  <span class="b">"bim"</span>: [<span class="s">"Architectural modeling"</span>, <span class="s">"Family creation"</span>, <span class="s">"Model QA"</span>],
+  <span class="b">"software"</span>: [<span class="s">"Revit"</span>, <span class="s">"Navisworks"</span>],
+  <span class="b">"tools"</span>: [<span class="s">"Visual Studio"</span>, <span class="s">"Git"</span>, <span class="s">"GitHub"</span>]
+}</pre>
+    </div>
+    <ul class="log">
+      <li><span class="h">e5d8b72</span><span class="m">2021 – 2026 · Freelance — Northridge Structural Design (USA) · Digital Twin</span><span class="d">Worked as a freelancer with Northridge Structural Design, a US company, on its Digital Twin team.</span></li>
+      <li><span class="h">a1f3c09</span><span class="m">Revit API developer — ArchiUs toolkit</span><span class="d">22+ ribbon tools across multiple panels, PR reviews and QA guides.</span></li>
+      <li><span class="h">7be210d</span><span class="m">Architectural Revit Modeler — US wood-frame buildings</span><span class="d">Production modeling and documentation at a company office.</span></li>
+      <li><span class="h">3d7f5e0</span><span class="m">Revit Family Creator</span><span class="d">Parametric LOD 350–400 families: doors, windows, cabinets, furniture and lighting.</span></li>
+      <li><span class="h">4c9e2a1</span><span class="m">2022 · Freelance BIM</span><span class="d">Revit modeling for independent clients.</span></li>
+      <li><span class="h">0000001</span><span class="m">2017 · Initial commit: Architecture</span><span class="d">Graduated in architecture.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="path">docs/<b>contact</b>.md</div>
+  <h2>Have a Revit workflow that needs automating?</h2>
+  <p class="summary" style="color:var(--muted);max-width:56ch">Open to Revit API and BIM automation roles, remote or in Egypt.</p>
+  <div class="contact-row">
+    <button class="copy" type="button" data-copy="ben94nabil@gmail.com">ben94nabil@gmail.com <span>copy</span></button>
+    <a class="btn primary" href="mailto:ben94nabil@gmail.com">Send email</a>
+    <a class="btn" href="https://github.com/Ahmed10Nabil" target="_blank" rel="noopener">github.com/Ahmed10Nabil ↗</a>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer><div class="wrap"><span>© Ahmed Nabil</span><span>Build succeeded · 0 warnings · 0 errors</span></div></footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Screenshot">
+  <button type="button" id="lbClose" aria-label="Close">✕</button>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</div>
+
+<script>
+(function(){
+  // lightbox
+  var lb=document.getElementById('lb'),img=document.getElementById('lbImg'),cap=document.getElementById('lbCap');
+  document.querySelectorAll('.shot').forEach(function(b){
+    b.addEventListener('click',function(){img.src=b.dataset.full;img.alt=b.dataset.cap;cap.textContent=b.dataset.cap;lb.hidden=false;document.getElementById('lbClose').focus();});
+  });
+  function close(){lb.hidden=true;img.src='';}
+  document.getElementById('lbClose').addEventListener('click',close);
+  lb.addEventListener('click',function(e){if(e.target===lb)close();});
+  lb.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+
+  // copy
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.dataset.copy,s=b.querySelector('span');
+      function ok(){s.textContent='copied';setTimeout(function(){s.textContent='copy';},1500);}
+      try{navigator.clipboard.writeText(t).then(ok,function(){});}catch(e){}
+    });
+  });
+
+  // theme toggle
+  var root=document.documentElement;
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+    root.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+
+  // active tab
+  var links=[].slice.call(document.querySelectorAll('.tabs a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){
+    var y=window.scrollY+120,idx=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)idx=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===idx);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+</body></html>
