@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ahmed Nabil — Revit Dev</title>
+<title>Ahmed Nabil — BIM Modeler &amp; Revit API Developer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
@@ -140,6 +140,24 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
 .sheet figcaption{display:flex;gap:10px;align-items:baseline;font-size:13px}
 .sheet figcaption b{font-family:var(--mono);font-weight:500;color:var(--accent)}
 .sheet figcaption span{color:var(--muted)}
+/* ---------- section switch (Revit API / BIM Projects) ---------- */
+.hero h1 span{font-size:.72em;line-height:1.08;display:inline-block;margin-top:8px}
+.btn.primary.alt{background:var(--code);border-color:var(--code)}
+.mini{display:flex;align-self:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0}
+.mini button{min-height:34px;padding:0 12px;background:transparent;border:0;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.mini button+button{border-left:1px solid var(--line)}
+.mini button.on{background:var(--brand);color:var(--bg)}
+.mini button:not(.on):hover{color:var(--ink);background:var(--panel-2)}
+.switchbox{padding-block:56px 8px}
+.switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.switch button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.switch button:hover{border-color:var(--brand)}
+.switch button[aria-selected="true"]{border-color:var(--brand);background:var(--brand-tint);box-shadow:inset 0 3px 0 var(--accent)}
+.sw-top{font-family:var(--display);font-size:clamp(22px,3vw,30px);font-weight:600;display:flex;align-items:center;gap:10px}
+.sw-top .ext{font-family:var(--mono);font-size:13px;color:var(--code);padding:2px 6px;border:1px solid var(--line);border-radius:4px}
+.sw-sub{font-size:14px;color:var(--muted);line-height:1.5}
+.group section.block:first-child{padding-top:56px}
+
 /* lightbox */
 .lb{position:fixed;inset:0;z-index:50;background:rgba(5,7,10,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .lb img{max-width:100%;max-height:82vh;border-radius:8px;border:1px solid #2a2f3a}
@@ -152,6 +170,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .thumbs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
   .shot .cap{display:none}
+  .switch{grid-template-columns:minmax(0,1fr)}
+  .mini{display:none}
   .thumbs .shot .cap{display:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cursor{animation:none}}
@@ -161,16 +181,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
 <header class="bar">
   <div class="wrap">
     <a class="logo" href="#top"><i></i>ahmed.nabil</a>
+    <div class="mini" role="group" aria-label="Choose section">
+      <button type="button" data-go="api">Revit API</button>
+      <button type="button" data-go="bim">BIM Projects</button>
+    </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#top" class="on"><span class="ext">C#</span> Program.cs</a>
-      <a href="#reviewer"><span class="ext">C#</span> ReviewerWizard.cs</a>
-      <a href="#roof"><span class="ext">C#</span> RoofCreator.cs</a>
-      <a href="#checker"><span class="ext">C#</span> ModelChecker.cs</a>
-      <a href="#kitchen"><span class="ext">C#</span> KitchenCreator.cs</a>
-      <a href="#drawings"><span class="ext">rvt</span> DrawingSet.rvt</a>
-      <a href="#woodframe"><span class="ext">rvt</span> WoodFrame.rvt</a>
-      <a href="#coastal"><span class="ext">rvt</span> Coastal.rvt</a>
-      <a href="#lod400"><span class="ext">rvt</span> Framing.LOD400.rvt</a>
+      <a href="#reviewer" data-group="api"><span class="ext">C#</span> ReviewerWizard.cs</a>
+      <a href="#roof" data-group="api"><span class="ext">C#</span> RoofCreator.cs</a>
+      <a href="#checker" data-group="api"><span class="ext">C#</span> ModelChecker.cs</a>
+      <a href="#kitchen" data-group="api"><span class="ext">C#</span> KitchenCreator.cs</a>
+      <a href="#drawings" data-group="bim"><span class="ext">rvt</span> DrawingSet.rvt</a>
+      <a href="#woodframe" data-group="bim"><span class="ext">rvt</span> WoodFrame.rvt</a>
+      <a href="#coastal" data-group="bim"><span class="ext">rvt</span> Coastal.rvt</a>
+      <a href="#lod400" data-group="bim"><span class="ext">rvt</span> Framing.LOD400.rvt</a>
       <a href="#stack"><span class="ext">{}</span> stack.json</a>
       <a href="#contact"><span class="ext">@</span> contact.md</a>
     </nav>
@@ -184,21 +208,22 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   <div class="wrap">
     <div>
       <p class="hello">&gt; Hello, World — I'm</p>
-      <h1>Ahmed Nabil<br><span>Revit API Developer</span></h1>
-      <p class="lead">I write <b>C# plugins for Revit</b> that automate the slow parts of BIM work: reviewing a whole model, generating roofs from walls, laying out kitchens. Before writing code I worked as an architectural Revit modeler and family creator, so every tool starts from a workflow I've done by hand.</p>
+      <h1>Ahmed Nabil<br><span>BIM Modeler &amp;<br>Revit API Developer</span></h1>
+      <p class="lead">I <b>model buildings in Revit</b> — architectural models, families, drawing sets and LOD 400 framing — and I write <b>C# plugins for Revit</b> that automate the slow parts of that work. Every tool starts from a workflow I've done by hand.</p>
       <div class="cta">
-        <a class="btn primary" href="#reviewer">View projects →</a>
+        <a class="btn primary" href="#work" data-go="api">Revit API work →</a>
+        <a class="btn primary alt" href="#work" data-go="bim">BIM projects →</a>
         <a class="btn" href="#contact">Contact me</a>
       </div>
     </div>
     <div class="term" aria-label="Terminal summary">
       <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span>PowerShell — ~/ahmed</span></div>
 <div class="term-body"><span class="p">PS&gt;</span> whoami
-Ahmed Nabil · Revit API &amp; BIM automation · Egypt
+Ahmed Nabil · BIM modeling &amp; Revit API · Egypt
 
 <span class="p">PS&gt;</span> Get-Content profile.json
 {
-  <span class="b">"role"</span>:       <span class="s">"Revit plugin developer"</span>,
+  <span class="b">"role"</span>:       <span class="s">"BIM modeler &amp; Revit API developer"</span>,
   <span class="b">"background"</span>: <span class="s">"Architecture, 2017"</span>,
   <span class="b">"modeling"</span>:  <span class="s">"Architectural Revit, US wood-frame"</span>,
   <span class="b">"families"</span>:   <span class="s">"Parametric LOD 350–400 content"</span>,
@@ -220,6 +245,22 @@ Ahmed Nabil · Revit API &amp; BIM automation · Egypt
 
 <div class="wrap">
 
+<!-- SWITCH: the visitor picks which half of the portfolio to open -->
+<section class="switchbox" id="work">
+  <p class="path">~/ahmed/<b>work</b> · choose a folder</p>
+  <div class="switch" role="tablist" aria-label="Portfolio sections">
+    <button type="button" role="tab" data-go="api" id="tab-api" aria-controls="grp-api">
+      <span class="sw-top"><span class="ext">C#</span> Revit API</span>
+      <span class="sw-sub">Plugins I built: Reviewer Wizard, Roof Creator, Model Checker, Kitchen Creator</span>
+    </button>
+    <button type="button" role="tab" data-go="bim" id="tab-bim" aria-controls="grp-bim">
+      <span class="sw-top"><span class="ext">rvt</span> BIM Projects</span>
+      <span class="sw-sub">Models &amp; sheets: hotel drawing set, wood-frame &amp; coastal homes, LOD 400 framing</span>
+    </button>
+  </div>
+</section>
+
+<div class="group" id="grp-api" data-group="api" role="tabpanel" aria-labelledby="tab-api">
 <!-- REVIEWER WIZARD -->
 <section class="block" id="reviewer">
   <div class="head">
@@ -357,6 +398,9 @@ uidoc.ActiveView = view3D;</pre>
 </section>
 
 
+</div><!-- /api -->
+
+<div class="group" id="grp-bim" data-group="bim" role="tabpanel" aria-labelledby="tab-bim">
 <!-- DRAWING SET -->
 <section class="block" id="drawings">
   <div class="head">
@@ -497,6 +541,8 @@ uidoc.ActiveView = view3D;</pre>
   <p class="summary" style="margin-top:16px;font-size:13px;opacity:.75">Client and project names have been changed for confidentiality.</p>
 </section>
 
+</div><!-- /bim -->
+
 <!-- STACK + LOG -->
 <section class="block" id="stack">
   <div class="head"><div><div class="path">config/<b>stack</b>.json · git log</div><h2>Stack &amp; path</h2></div></div>
@@ -580,14 +626,39 @@ uidoc.ActiveView = view3D;</pre>
     root.setAttribute('data-theme',cur==='dark'?'light':'dark');
   });
 
-  // active tab
-  var links=[].slice.call(document.querySelectorAll('.tabs a'));
-  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
-  function onScroll(){
-    var y=window.scrollY+120,idx=0;
-    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)idx=i;});
-    links.forEach(function(a,i){a.classList.toggle('on',i===idx);});
+  // section switch: show either the Revit API plugins or the BIM projects
+  var KEY='portfolio-group';
+  function setGroup(g,scroll){
+    document.querySelectorAll('[data-group]').forEach(function(el){el.hidden=el.dataset.group!==g;});
+    document.querySelectorAll('[data-go]').forEach(function(b){
+      var on=b.dataset.go===g;
+      b.classList.toggle('on',on);
+      if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',on?'true':'false');
+    });
+    try{localStorage.setItem(KEY,g);}catch(e){}
+    if(scroll)document.getElementById('work').scrollIntoView({behavior:'smooth'});
+    onScroll();
   }
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click',function(e){e.preventDefault();setGroup(b.dataset.go,true);});
+  });
+
+  // active tab (only among visible file tabs)
+  var links=[].slice.call(document.querySelectorAll('.tabs a'));
+  function onScroll(){
+    var y=window.scrollY+120,idx=-1,vis=links.filter(function(a){return !a.hidden;});
+    vis.forEach(function(a,i){var s=document.querySelector(a.getAttribute('href'));if(s&&s.offsetParent!==null&&s.offsetTop<=y)idx=i;});
+    links.forEach(function(a){a.classList.remove('on');});
+    if(vis[Math.max(idx,0)])vis[Math.max(idx,0)].classList.add('on');
+  }
+
+  // initial group: from the link (#roof, #lod400, #api, #bim), else last choice, else Revit API
+  var start='api',h=location.hash.slice(1);
+  try{start=localStorage.getItem(KEY)||start;}catch(e){}
+  if(h==='api'||h==='bim')start=h;
+  else if(h){var el=document.getElementById(h);var grp=el&&el.closest('.group');if(grp)start=grp.dataset.group;}
+  setGroup(start,false);
+  if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView();
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 })();
 </script>
