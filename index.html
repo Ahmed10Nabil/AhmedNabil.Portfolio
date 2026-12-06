@@ -187,7 +187,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#top" class="on"><span class="ext">C#</span> Program.cs</a>
-      <a href="#reviewer" data-group="api"><span class="ext">C#</span> ReviewerWizard.cs</a>
+      <a href="#qastudio" data-group="api"><span class="ext">C#</span> QAStudio.cs</a>
       <a href="#roof" data-group="api"><span class="ext">C#</span> RoofCreator.cs</a>
       <a href="#checker" data-group="api"><span class="ext">C#</span> ModelChecker.cs</a>
       <a href="#kitchen" data-group="api"><span class="ext">C#</span> KitchenCreator.cs</a>
@@ -233,7 +233,7 @@ Ahmed Nabil · BIM modeling &amp; Revit API · Egypt
 }
 
 <span class="p">PS&gt;</span> ls ./projects
-<span class="a">ReviewerWizard</span>  <span class="a">RoofCreator</span>  <span class="a">ModelChecker</span>  <span class="a">KitchenCreator</span>
+<span class="a">QAStudio</span>  <span class="a">RoofCreator</span>  <span class="a">ModelChecker</span>  <span class="a">KitchenCreator</span>
 
 <span class="p">PS&gt;</span> ls ./models
 <span class="a">Hotel.rvt</span>  <span class="a">WoodFrame.rvt</span>  <span class="a">Coastal.rvt</span>  <span class="a">Framing.LOD400.rvt</span>
@@ -251,7 +251,7 @@ Ahmed Nabil · BIM modeling &amp; Revit API · Egypt
   <div class="switch" role="tablist" aria-label="Portfolio sections">
     <button type="button" role="tab" data-go="api" id="tab-api" aria-controls="grp-api">
       <span class="sw-top"><span class="ext">C#</span> Revit API</span>
-      <span class="sw-sub">Plugins I built: Reviewer Wizard, Roof Creator, Model Checker, Kitchen Creator</span>
+      <span class="sw-sub">Plugins I built: QA Studio, Roof Creator, Model Checker, Kitchen Creator</span>
     </button>
     <button type="button" role="tab" data-go="bim" id="tab-bim" aria-controls="grp-bim">
       <span class="sw-top"><span class="ext">rvt</span> BIM Projects</span>
@@ -261,18 +261,18 @@ Ahmed Nabil · BIM modeling &amp; Revit API · Egypt
 </section>
 
 <div class="group" id="grp-api" data-group="api" role="tabpanel" aria-labelledby="tab-api">
-<!-- REVIEWER WIZARD -->
-<section class="block" id="reviewer">
+<!-- QA STUDIO -->
+<section class="block" id="qastudio">
   <div class="head">
     <div>
-      <div class="path">src/ArchiUs/<b>ReviewerWizard</b>.cs</div>
-      <h2>Reviewer Wizard</h2>
+      <div class="path">src/ArchiUs/<b>QAStudio</b>.cs</div>
+      <h2>QA Studio</h2>
     </div>
     <div class="chips"><span class="chip">Model QA</span><span class="chip">Clash detection</span><span class="chip code">C#</span><span class="chip code">WPF</span><span class="chip code">Revit API</span></div>
   </div>
   <div class="proj">
     <div>
-      <button class="shot" type="button" data-full="images/rw-main.jpg" data-cap="Reviewer Wizard: Check Location Line results"><img src="images/rw-main.jpg" alt="Reviewer Wizard main window with Check Location Line results" loading="lazy"><span class="cap"><span>main window · Check Location Line</span><span>click to enlarge</span></span></button>
+      <button class="shot" type="button" data-full="images/rw-main.jpg" data-cap="QA Studio: Check Location Line results"><img src="images/rw-main.jpg" alt="QA Studio main window with Check Location Line results" loading="lazy"><span class="cap"><span>main window · Check Location Line</span><span>click to enlarge</span></span></button>
       <div class="thumbs">
         <button class="shot" type="button" data-full="images/rw-clash.jpg" data-cap="Clash Detection: every clashing pair listed by element and type"><img src="images/rw-clash.jpg" alt="Clash Detection results" loading="lazy"><span class="cap"><span>clash detection</span></span></button>
         <button class="shot" type="button" data-full="images/rw-clashbox.jpg" data-cap="Show in 3D: a temporary 3D view with a section box around the clash"><img src="images/rw-clashbox.jpg" alt="Clash isolated in a Revit 3D view with a section box" loading="lazy"><span class="cap"><span>show in 3D</span></span></button>
@@ -360,7 +360,7 @@ uidoc.ActiveView = view3D;</pre>
   <div class="proj">
     <button class="shot" type="button" data-full="images/model-checker.jpg" data-cap="Model Checker concept: code and rules configuration"><img src="images/model-checker.jpg" alt="Model Checker concept screen with rule sets" loading="lazy"><span class="cap"><span>code &amp; rules configuration</span><span>click to enlarge</span></span></button>
     <div class="side">
-      <p class="summary">The next step after Reviewer Wizard: checks driven by building-code rule sets. Choose a country and code, such as the Egyptian Building Code, and each rule is tested against the model with the required and actual value side by side.</p>
+      <p class="summary">The next step after QA Studio: checks driven by building-code rule sets. Choose a country and code, such as the Egyptian Building Code, and each rule is tested against the model with the required and actual value side by side.</p>
       <ul class="feat">
         <li><b>Rule sets</b> by code, discipline and building type</li>
         <li><b>Required vs actual</b> value for every failing element</li>
